@@ -11,8 +11,10 @@ const mimeTypes: Record<string, string> = {
   ".css": "text/css",
   ".png": "image/png",
   ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
   ".gif": "image/gif",
   ".svg": "image/svg+xml",
+  ".wav": "audio/wav",
 };
 
 Bun.serve({
@@ -22,7 +24,7 @@ Bun.serve({
     let path = url.pathname;
 
     if (path === "/") {
-        path = "/projects/testcard1/index.html";
+      path = "/projects/testcard1/index.html";
     } else if (path.endsWith("/")) {
         // Serve index.html for directory requests
         path = path + "index.html";
