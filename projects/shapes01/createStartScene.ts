@@ -13,7 +13,6 @@ import {
   Texture,
 } from "@babylonjs/core";
 
-//Assets from https://github.com/BabylonJS/Assets/blob/master/Assets.mdfunction createGround(scene: Scene) {
 function createGround(scene: Scene) {
   let ground = MeshBuilder.CreateGround(
     "ground",
@@ -26,6 +25,7 @@ function createGround(scene: Scene) {
   groundMaterial.diffuseColor = new Color3(0.1, 1, 0.5);
   return ground;
 }
+
 function createSphere(scene: Scene) {
   let sphere = MeshBuilder.CreateSphere(
     "sphere",
