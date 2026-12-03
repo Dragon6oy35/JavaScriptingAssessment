@@ -1,7 +1,6 @@
 import { Engine } from "@babylonjs/core";
 import createStartScene from "./createStartScene";
 import createRunScene from "./createRunScene";
-import "./main.css";
 
 const CanvasName = "renderCanvas";
 
@@ -12,6 +11,7 @@ canvas.classList.add("background-canvas");
 document.body.appendChild(canvas);
 
 let eng = new Engine(canvas, true, {}, true);
+window.addEventListener("resize", () => eng.resize());
 let startScene = createStartScene(eng);
 createRunScene(startScene);
 

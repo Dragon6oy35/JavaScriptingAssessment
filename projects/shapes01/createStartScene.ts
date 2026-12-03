@@ -1,4 +1,4 @@
-import { SceneData } from "./interfaces ";
+import type { SceneData } from "./interfaces";
 
 import {
   Scene,
@@ -8,6 +8,12 @@ import {
   Mesh,
   StandardMaterial,
   HemisphericLight,
+  DirectionalLight,
+  PointLight,
+  SpotLight,
+  RectAreaLight,
+  ShadowGenerator,
+  TransformNode,
   Color3,
   Engine,
   Texture,
@@ -23,6 +29,7 @@ function createGround(scene: Scene) {
   groundMaterial.backFaceCulling = false;
   ground.material = groundMaterial;
   groundMaterial.diffuseColor = new Color3(0.1, 1, 0.5);
+  ground.receiveShadows = true;
   return ground;
 }
 
@@ -34,7 +41,7 @@ function createSphere(scene: Scene) {
   );
   sphere.position.y = 0;
   var texture = new StandardMaterial("grass1", scene);
-  texture.emissiveTexture = new Texture("./src/assets/textures/lavatile.jpg", scene);
+  texture.diffuseTexture = new Texture("./assets/textures/lavatile.jpg", scene);
   sphere.material = texture;
   return sphere;
 }
@@ -50,7 +57,7 @@ function createBox(scene: Scene) {
   box.position.z = 1;
 
   var texture = new StandardMaterial("reflective", scene);
-  texture.ambientTexture = new Texture("./src/assets/textures/reflectivity.jpg", scene);
+  texture.diffuseTexture = new Texture("./assets/textures/reflectivity.jpg", scene);
   texture.diffuseColor = new Color3(1, 1, 1);
   box.material = texture;
   return box;
@@ -67,7 +74,7 @@ function createCylinder(scene: Scene) {
   cylinder.position.z = 1;
 
   var texture = new StandardMaterial("reflective", scene);
-  texture.ambientTexture = new Texture("./src/assets/textures/reflectivity.jpg", scene);
+  texture.diffuseTexture = new Texture("./assets/textures/reflectivity.jpg", scene);
   texture.diffuseColor = new Color3(1, 1, 1);
   cylinder.material = texture;
   return cylinder;
@@ -84,7 +91,7 @@ function createCone(scene: Scene) {
   cone.position.z = -1;
 
   var texture = new StandardMaterial("reflective", scene);
-  texture.ambientTexture = new Texture("./src/assets/textures/reflectivity.jpg", scene);
+  texture.diffuseTexture = new Texture("./assets/textures/reflectivity.jpg", scene);
   texture.diffuseColor = new Color3(1, 1, 1);
   cone.material = texture;
   return cone;
@@ -101,7 +108,7 @@ function createTriangle(scene: Scene) {
   triangle.position.z = -1;
 
   var texture = new StandardMaterial("reflective", scene);
-  texture.ambientTexture = new Texture("./src/assets/textures/reflectivity.jpg", scene);
+  texture.diffuseTexture = new Texture("./assets/textures/reflectivity.jpg", scene);
   texture.diffuseColor = new Color3(1, 1, 1);
   triangle.material = texture;
   return triangle;
@@ -117,12 +124,12 @@ function createCapsule(scene: Scene) {
   capsule.position.z = -1;
 
   var texture = new StandardMaterial("reflective", scene);
-  texture.ambientTexture = new Texture("./src/assets/textures/reflectivity.jpg", scene);
+  texture.diffuseTexture = new Texture("./assets/textures/reflectivity.jpg", scene);
   texture.diffuseColor = new Color3(1, 0.6, 0.6);
   capsule.material = texture;
 
   var texture = new StandardMaterial("reflective", scene);
-  texture.ambientTexture = new Texture("./src/assets/textures/reflectivity.jpg", scene);
+  texture.diffuseTexture = new Texture("./assets/textures/reflectivity.jpg", scene);
   texture.diffuseColor = new Color3(1, 1, 1);
   capsule.material = texture;
   return capsule;
@@ -138,12 +145,12 @@ function createTorus(scene: Scene) {
   torus.position.z = 1;
 
   var texture = new StandardMaterial("reflective", scene);
-  texture.ambientTexture = new Texture("./src/assets/textures/reflectivity.jpg", scene);
+  texture.diffuseTexture = new Texture("./assets/textures/reflectivity.jpg", scene);
   texture.diffuseColor = new Color3(0.6, 0.6, 1);
   torus.material = texture;
 
   var texture = new StandardMaterial("reflective", scene);
-  texture.ambientTexture = new Texture("./src/assets/textures/reflectivity.jpg", scene);
+  texture.diffuseTexture = new Texture("./assets/textures/reflectivity.jpg", scene);
   texture.diffuseColor = new Color3(1, 1, 1);
   torus.material = texture;
   return torus;
@@ -161,7 +168,7 @@ function createTube(scene: Scene) {
   );
 
   var texture = new StandardMaterial("reflective", scene);
-  texture.ambientTexture = new Texture("./src/assets/textures/reflectivity.jpg", scene);
+  texture.diffuseTexture = new Texture("./assets/textures/reflectivity.jpg", scene);
   texture.diffuseColor = new Color3(1, 1, 1);
   tube.material = texture;
   return tube;
@@ -195,7 +202,7 @@ function createExtrusion(scene: Scene) {
   );
 
   var texture = new StandardMaterial("reflective", scene);
-  texture.ambientTexture = new Texture("./src/assets/textures/reflectivity.jpg", scene);
+  texture.diffuseTexture = new Texture("./assets/textures/reflectivity.jpg", scene);
   texture.diffuseColor = new Color3(1, 1, 1);
   extrusion.material = texture;
   return extrusion;
@@ -211,7 +218,7 @@ function createOctahedron(scene: Scene) {
   octahedron.position.z = 0;
 
   var texture = new StandardMaterial("reflective", scene);
-  texture.ambientTexture = new Texture("./src/assets/textures/reflectivity.jpg", scene);
+  texture.diffuseTexture = new Texture("./assets/textures/reflectivity.jpg", scene);
   texture.diffuseColor = new Color3(1, 1, 1);
   octahedron.material = texture;
   return octahedron;
@@ -225,7 +232,7 @@ function createPlane(scene: Scene) {
   plane.position.y = 0;
 
   var texture = new StandardMaterial("reflective", scene);
-  texture.ambientTexture = new Texture("./src/assets/textures/wood.jpg", scene);
+  texture.diffuseTexture = new Texture("./assets/textures/wood.jpg", scene);
   texture.diffuseColor = new Color3(1, 1, 1);
   plane.material = texture;
   return plane;
@@ -241,7 +248,7 @@ function createPlane2(scene: Scene) {
   plane.rotation = new Vector3(0, Math.PI / 2, 0);
 
   var texture = new StandardMaterial("reflective", scene);
-  texture.ambientTexture = new Texture("./src/assets/textures/wood.jpg", scene);
+  texture.diffuseTexture = new Texture("./assets/textures/wood.jpg", scene);
   texture.diffuseColor = new Color3(1, 1, 1);
   plane.material = texture;
   return plane;
@@ -252,11 +259,83 @@ function createLight(scene: Scene) {
     new Vector3(0, 1, 0),
     scene
   );
-  light.intensity = 0.7;
-  light.diffuse = new Color3(1, 0.6 , 0.6);
-  light.specular = new Color3(0, 1, 0.4);
-  light.groundColor = new Color3(0, 0.2, 0.7);
+  light.intensity = 0.3;
+  light.diffuse = new Color3(0, 0, 1);
+  light.specular = new Color3(0, 2, 0);
+  light.groundColor = new Color3(0, 1, 4);
   return light;
+}
+
+function createDirectionalLight(scene: Scene) {
+  const light = new DirectionalLight(
+    "light",
+    new Vector3(0.5, -0.5, 0.2),
+    scene
+  );
+  light.position = new Vector3(20, 40, 10);
+  light.intensity = 0.7;
+  light.diffuse = new Color3(0.6, 0, 0);
+  light.specular = new Color3(0, 0.7, 0.3);
+  return light;
+}
+
+function createPointLight(scene: Scene) {
+  const light = new PointLight("light", new Vector3(-2.5, 0.2, 0.5), scene);
+  light.intensity = 0.5;
+  light.diffuse = new Color3(0.5, 1, 1);
+  light.specular = new Color3(0.8, 1, 1);
+  return light;
+}
+
+function createSpotLight(scene: Scene) {
+  const light = new SpotLight(
+    "light",
+    new Vector3(2, 1, -3),
+    new Vector3(0, -2, 3),
+    Math.PI / 3,
+    20,
+    scene
+  );
+  light.intensity = 1;
+  light.diffuse = new Color3(1, 0, 0);
+  light.specular = new Color3(0, 1, 0);
+  return light;
+}
+
+function createRectAreaLight(scene: Scene) {
+  const lightRoot = new TransformNode("areaLightRoot", scene);
+  const light = new RectAreaLight("areaLight", Vector3.Zero(), 3, 3, scene);
+  const plane = MeshBuilder.CreatePlane("debugLight", { size: 3 }, scene);
+
+  light.parent = lightRoot;
+  plane.parent = lightRoot;
+  light.intensity = 20;
+  light.diffuse = new Color3(0.7, 0.7, 1);
+  light.specular = new Color3(0.1, 0.3, 1);
+
+  const planeMat = new StandardMaterial("debugLightMat", scene);
+  planeMat.emissiveColor = light.diffuse.clone();
+  planeMat.backFaceCulling = false;
+  plane.material = planeMat;
+
+  lightRoot.position.set(0, 5, -5);
+  lightRoot.lookAt(Vector3.Zero());
+  lightRoot.rotate(Vector3.Up(), Math.PI);
+  return light;
+}
+
+function createShadows(light: DirectionalLight, sphere: Mesh, box: Mesh) {
+  const shadowGenerator = new ShadowGenerator(1024, light);
+  shadowGenerator.addShadowCaster(sphere);
+  shadowGenerator.addShadowCaster(box);
+  shadowGenerator.setDarkness(0.2);
+  shadowGenerator.useBlurExponentialShadowMap = true;
+  shadowGenerator.blurScale = 4;
+  shadowGenerator.blurBoxOffset = 1;
+  shadowGenerator.useKernelBlur = true;
+  shadowGenerator.blurKernel = 64;
+  shadowGenerator.bias = 0;
+  return shadowGenerator;
 }
 
 function createArcRotateCamera(scene: Scene) {
@@ -278,7 +357,6 @@ function createArcRotateCamera(scene: Scene) {
 export default function createStartScene(engine: Engine) {
 
   let scene = new Scene(engine);
-  scene.ambientColor = new Color3(1, 1, 1);
 
   let ground = createGround(scene);
   let sphere = createSphere(scene);
@@ -294,6 +372,11 @@ export default function createStartScene(engine: Engine) {
   let octahedron = createOctahedron(scene);
   let plane2 = createPlane2(scene);
   let lightHemispheric = createLight(scene);
+  createPointLight(scene);
+  createSpotLight(scene);
+  let directionalLight = createDirectionalLight(scene);
+  createRectAreaLight(scene);
+  createShadows(directionalLight, sphere, box);
   let camera =createArcRotateCamera(scene);
 
   let that: SceneData = {

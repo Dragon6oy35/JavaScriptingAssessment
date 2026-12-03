@@ -5,6 +5,7 @@ import {
   TextBlock,
   Grid,
   Rectangle,
+  Control,
 } from "@babylonjs/gui/2D";
 
 var text1!: TextBlock; // modified by setText(newtext: string, index: number)
@@ -12,6 +13,29 @@ var text2!: TextBlock; // modified by setText(newtext: string, index: number)
 var text3!: TextBlock; // modified by setText(newtext: string, index: number)
 var text4!: TextBlock; // modified by setText(newtext: string, index: number)
 var heading1!: TextBlock;
+let audioContext: AudioContext | null = null;
+
+function playClickTone(): void {
+  audioContext ??= new AudioContext();
+  if (audioContext.state === "suspended") {
+    void audioContext.resume();
+  }
+
+  const oscillator = audioContext.createOscillator();
+  const gain = audioContext.createGain();
+  const now = audioContext.currentTime;
+
+  oscillator.type = "sine";
+  oscillator.frequency.setValueAtTime(440, now);
+  oscillator.frequency.exponentialRampToValueAtTime(660, now + 0.12);
+  gain.gain.setValueAtTime(0.12, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+
+  oscillator.connect(gain);
+  gain.connect(audioContext.destination);
+  oscillator.start(now);
+  oscillator.stop(now + 0.16);
+}
 
 function createSceneButton(
   name: string,
@@ -33,6 +57,7 @@ function createSceneButton(
     let toggle: string =
       button.textBlock!.text == "clicked" ? "Click me!" : "clicked";
     button.textBlock!.text = toggle;
+    playClickTone();
     console.log(toggle);
   });
   return button;
@@ -68,85 +93,67 @@ function createTextBlock(
 }
 
 export function gui(sceneData: SceneData): void {
-  // add a button
-  //https://doc.babylonjs.com/typedoc/modules/BABYLON.GUI  // GUI API
   const scene = sceneData.scene;
   let advancedTexture: AdvancedDynamicTexture =
     AdvancedDynamicTexture.CreateFullscreenUI("myUI", true, scene);
-  let button1: Button = createSceneButton(
-    "button1",
-    "Click Me!",
-    "0px",
-    "0px",
-  );
+  const engine = scene.getEngine();
+  const panel = new Rectangle("guiPanel");
+  const resizePanel = () => {
+    panel.width = `${Math.max(0, Math.min(460, engine.getRenderWidth() - 40))}px`;
+  };
+  resizePanel();
+  engine.onResizeObservable.add(resizePanel);
+  panel.height = "180px";
+  panel.cornerRadius = 12;
+  panel.thickness = 1;
+  panel.color = "#53614d";
+  panel.background = "#101710e8";
+  panel.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
+  panel.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+  panel.left = "20px";
+  panel.top = "20px";
 
-  //add text block
-  heading1 = createTextBlock("heading1", "Hello World", "1px", "1px");
-  text1 = createTextBlock("text1", "Debug", "1px", "1px");
-  text2 = createTextBlock("text2", "Debug", "1px", "1px");
-  text3 = createTextBlock("text3", "Debug", "1px", "1px");
-  text4 = createTextBlock("text4", "Debug", "1px", "1px");
+  const panelGrid = new Grid("guiPanelGrid");
+  panelGrid.width = "100%";
+  panelGrid.height = "100%";
+  panelGrid.paddingLeft = "12px";
+  panelGrid.paddingRight = "12px";
+  panelGrid.paddingTop = "10px";
+  panelGrid.paddingBottom = "10px";
+  panelGrid.addColumnDefinition(0.5);
+  panelGrid.addColumnDefinition(0.5);
+  panelGrid.addRowDefinition(0.34);
+  panelGrid.addRowDefinition(0.33);
+  panelGrid.addRowDefinition(0.33);
+  panel.addControl(panelGrid);
 
+  const button1 = createSceneButton("button1", "Click Me!", "0px", "0px");
+  heading1 = createTextBlock("heading1", "Scene controls", "0px", "0px");
+  text1 = createTextBlock("text1", "Collision data", "0px", "0px");
+  text2 = createTextBlock("text2", "Collision data", "0px", "0px");
+  text3 = createTextBlock("text3", "Collision data", "0px", "0px");
+  text4 = createTextBlock("text4", "Collision data", "0px", "0px");
 
-  //https://doc.babylonjs.com/features/featuresDeepDive/gui/gui#grid
-  // Create a grid, Pointer will then only apply to the grid and not the whole screen.
+  heading1.fontSize = 20;
+  heading1.fontWeight = "bold";
+  heading1.width = "100%";
+  heading1.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
+  button1.width = "100%";
+  button1.height = "38px";
+  button1.background = "#345c2c";
+  button1.cornerRadius = 6;
 
-  const grid = new Grid();
-  grid.addColumnDefinition(100, true);
-  grid.addColumnDefinition(0.25);
-  grid.addColumnDefinition(0.25);
-  grid.addColumnDefinition(0.25);
-  grid.addColumnDefinition(0.25);
-  grid.addColumnDefinition(100, true);
-  grid.addRowDefinition(50, true);
-  grid.addRowDefinition(50, true);
+  const cells = [text1, text2, text3, text4];
+  for (const [index, text] of cells.entries()) {
+    text.width = "100%";
+    text.fontSize = 15;
+    text.color = "#d8e2d2";
+    panelGrid.addControl(text, Math.floor(index / 2) + 1, index % 2);
+  }
 
-  // This rect will be on first row and second column
-  const rect1 = new Rectangle();
-  rect1.background = "#76d56e88"; //rgba
-  rect1.thickness = 0;
-  rect1.addControl(heading1); // rect is a container which can contain other controls
-  const rect2 = new Rectangle();
-  rect2.background = "#60955b88";
-  rect2.thickness = 0;
-  rect2.addControl(button1);
-  const rect3 = new Rectangle();
-  rect3.background = "#76d56e88";
-  rect3.thickness = 0;
-  //empty rect
-  const rect4 = new Rectangle();
-  rect4.background = "#60955b88";
-  rect4.thickness = 0;
-  //empty rect
-  const rect5 = new Rectangle();
-  rect5.background = "#76d56e88";
-  rect5.thickness = 0;
-  rect5.addControl(text1);
-  const rect6 = new Rectangle();
-  rect6.background = "#60955b88";
-  rect6.thickness = 0;
-  rect6.addControl(text2);
-  const rect7 = new Rectangle();
-  rect7.background = "#76d56e88";
-  rect7.thickness = 0;
-  rect7.addControl(text3);
-  const rect8 = new Rectangle();
-  rect8.background = "#60955b88";
-  rect8.thickness = 0;
-  rect8.addControl(text4);
-
-  grid.addControl(rect1, 0, 1);
-  grid.addControl(rect2, 0, 2);
-  grid.addControl(rect3, 0, 3);
-  grid.addControl(rect4, 0, 4);
-  grid.addControl(rect5, 1, 1);
-  grid.addControl(rect6, 1, 2);
-  grid.addControl(rect7, 1, 3);
-  grid.addControl(rect8, 1, 4);
-
-  advancedTexture.addControl(grid);
-
-scene.registerBeforeRender(() => {});
+  panelGrid.addControl(heading1, 0, 0);
+  panelGrid.addControl(button1, 0, 1);
+  advancedTexture.addControl(panel);
 }
 
 export function setText(newtext: string, index: number) {

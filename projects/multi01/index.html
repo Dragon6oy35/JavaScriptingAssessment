@@ -3,8 +3,27 @@
     <head>
         <base href="/projects/multi01/">
         <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Multi01</title>
+        <link rel="stylesheet" href="./main.css">
+        <link rel="stylesheet" href="/projects/scene-navigation.css">
+        <script src="/projects/scene-navigation.js" defer></script>
+        <script type="module" src="./index.ts"></script>
     </head>
-    <body> <div id="3d"></div> </body>
+    <body>
+        <nav class="scene-navigation" aria-label="Scene navigation">
+            <a class="scene-navigation-home" href="/" aria-label="Home">Home</a>
+            <div class="scene-navigation-controls">
+                <a class="scene-navigation-arrow" href="/projects/player05/index.html" aria-label="Previous scene">‹</a>
+                <select aria-label="Choose a scene">
+                    <option value="/projects/shapes01/index.html">Shapes</option>
+                    <option value="/projects/enviroment01/index.html">Enviroment</option>
+                    <option value="/projects/player03/index.html">Player</option>
+                    <option value="/projects/player05/index.html">GUI</option>
+                    <option value="/projects/multi01/index.html" selected>Multiple</option>
+                </select>
+                <a class="scene-navigation-arrow" href="/projects/shapes01/index.html" aria-label="Next scene">›</a>
+            </div>
+        </nav>
+    </body>
 </html>
-<script type="module" src="./index.ts"></script>

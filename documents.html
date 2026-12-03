@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#080a08" />
+    <meta name="description" content="View Lyall McClue's game development coursework document." />
+    <title>Document — Lyall McClue</title>
+    <link rel="stylesheet" href="/site.css" />
+    <script src="/documents.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="wordmark" href="/" aria-label="Lyall McClue, home">Lyall McClue</a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a class="nav-link" href="/">Home</a>
+        <a class="nav-link nav-current" href="/documents.html">Document</a>
+        <a class="nav-link" href="/#work">Scenes</a>
+      </nav>
+    </header>
+
+    <main class="documents-main">
+      <a class="back-link" href="/">← Back to portfolio</a>
+      <h1>My document</h1>
+      <p>Upload one coursework document. Uploading another file replaces it.</p>
+
+      <form class="upload-form" id="upload-form">
+        <input
+          id="document-file"
+          name="document"
+          type="file"
+          accept=".pdf,.doc,.docx,.ppt,.pptx,.txt"
+          required
+        />
+        <button class="button" type="submit" id="upload-button">Upload document</button>
+        <p class="upload-status" id="upload-status" role="status" aria-live="polite"></p>
+      </form>
+
+      <section class="section" aria-labelledby="document-title">
+        <h2 id="document-title">Current document</h2>
+        <div id="document-list">Loading…</div>
+      </section>
+    </main>
+
+  </body>
+</html>

@@ -1,100 +1,73 @@
 import {
-  Scene,
   ArcRotateCamera,
-  Vector3,
+  Color4,
   Engine,
+  Scene,
+  Vector3,
 } from "@babylonjs/core";
-import * as GUI from "@babylonjs/gui";
+import {
+  AdvancedDynamicTexture,
+  Button,
+  Control,
+  StackPanel,
+  TextBlock,
+} from "@babylonjs/gui";
 
-import { type GuiData } from "./interface";
-import setSceneIndex from "./index";
+export default function createStartGui(
+  engine: Engine,
+  onStartGame: () => void,
+): Scene {
+  const scene = new Scene(engine);
+  scene.clearColor = new Color4(0.035, 0.055, 0.04, 1);
 
-function createSceneButton(
-  scene: Scene,
-  name: string,
-  note: string,
-  index: number,
-  x: string,
-  y: string,
-  advtex: GUI.AdvancedDynamicTexture,
-) {
-  let button = GUI.Button.CreateSimpleButton(name, note);
-  button.left = x;
-  button.top = y;
-  button.width = "80px";
-  button.height = "30px";
-  button.color = "white";
-  button.cornerRadius = 20;
-  button.background = "purple";
-
-  button.onPointerUpObservable.add(function () {
-    console.log("Button {index} has been clicked");
-    setSceneIndex(index - 1);
-  });
-  advtex.addControl(button);
-  return button;
-}
-
-function createArcRotateCamera(scene: Scene) {
-  let camAlpha = -Math.PI / 2,
-    camBeta = Math.PI / 2.5,
-    camDist = 10,
-    camTarget = new Vector3(0, 0, 0);
-  let camera = new ArcRotateCamera(
-    "camera1",
-    camAlpha,
-    camBeta,
-    camDist,
-    camTarget,
+  const camera = new ArcRotateCamera(
+    "menuCamera",
+    -Math.PI / 2,
+    Math.PI / 2.5,
+    10,
+    Vector3.Zero(),
     scene,
   );
   camera.attachControl(false);
-  return camera;
-}
 
-export default function createStartGui(engine: Engine) {
-  let guiData: GuiData = { scene: new Scene(engine) };
-  guiData.advancedTexture = GUI.AdvancedDynamicTexture.CreateFullscreenUI(
-    "myUI",
-    true,
-  );
-  guiData.button1 = createSceneButton(
-    guiData.scene,
-    "but1",
-    "1",
-    1,
-    "-150px",
-    "120px",
-    guiData.advancedTexture,
-  );
-  guiData.button2 = createSceneButton(
-    guiData.scene,
-    "but2",
-    "2",
-    2,
-    "-50px",
-    "120px",
-    guiData.advancedTexture,
-  );
-  guiData.button3 = createSceneButton(
-    guiData.scene,
-    "but3",
-    "3",
-    3,
-    "50px",
-    "120px",
-    guiData.advancedTexture,
-  );
-  guiData.button4 = createSceneButton(
-    guiData.scene,
-    "but4",
-    "4",
-    4,
-    "150px",
-    "120px",
-    guiData.advancedTexture,
-  );
-  guiData.camera = createArcRotateCamera(guiData.scene);
+  const ui = AdvancedDynamicTexture.CreateFullscreenUI("menuUI", true, scene);
+  const panel = new StackPanel("menuPanel");
+  const resizePanel = () => {
+    panel.width = `${Math.max(0, Math.min(420, engine.getRenderWidth() - 40))}px`;
+  };
+  resizePanel();
+  engine.onResizeObservable.add(resizePanel);
+  panel.spacing = 16;
+  panel.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_CENTER;
+  panel.verticalAlignment = Control.VERTICAL_ALIGNMENT_CENTER;
+  ui.addControl(panel);
 
-  return guiData;
+  const title = new TextBlock("gameTitle", "SNAKE");
+  title.height = "72px";
+  title.color = "#c8ff87";
+  title.fontSize = 48;
+  title.fontWeight = "bold";
+  panel.addControl(title);
+
+  const instructions = new TextBlock(
+    "gameInstructions",
+    "Use the arrow keys or WASD to eat the food and grow. Press a direction to start.",
+  );
+  instructions.height = "60px";
+  instructions.color = "#f5f7f3";
+  instructions.fontSize = 18;
+  instructions.textWrapping = true;
+  panel.addControl(instructions);
+
+  const startButton = Button.CreateSimpleButton("startGame", "Play Snake");
+  startButton.width = "200px";
+  startButton.height = "52px";
+  startButton.color = "#f5f7f3";
+  startButton.cornerRadius = 8;
+  startButton.background = "#345c2c";
+  startButton.thickness = 0;
+  startButton.onPointerUpObservable.add(onStartGame);
+  panel.addControl(startButton);
+
+  return scene;
 }
