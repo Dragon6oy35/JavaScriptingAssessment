@@ -4,43 +4,359 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#080a08" />
-    <meta name="description" content="View Lyall McClue's game development coursework document." />
-    <title>Document — Lyall McClue</title>
+    <meta
+      name="description"
+      content="Element 5 documentation: the menu and Snake gameplay scenes, their code, controls, and design."
+    />
+    <title>Element 5 Documentation — Lyall McClue</title>
     <link rel="stylesheet" href="/site.css" />
-    <script src="/documents.js" defer></script>
   </head>
   <body>
     <header class="site-header">
       <a class="wordmark" href="/" aria-label="Lyall McClue, home">Lyall McClue</a>
       <nav class="main-nav" aria-label="Main navigation">
         <a class="nav-link" href="/">Home</a>
-        <a class="nav-link nav-current" href="/documents.html">Document</a>
+        <a class="nav-link nav-current" href="/documents.html" aria-current="page">Documentation</a>
         <a class="nav-link" href="/#work">Scenes</a>
       </nav>
     </header>
 
     <main class="documents-main">
       <a class="back-link" href="/">← Back to portfolio</a>
-      <h1>My document</h1>
-      <p>Upload one coursework document. Uploading another file replaces it.</p>
+      <article class="documentation">
+        <header class="documentation-intro">
+          <p class="eyebrow">JavaScript Games · Element 5</p>
+          <h1>Two scenes, one game</h1>
+          <p class="lead">
+            This document explains the two original Babylon.js scenes in my
+            <strong>Multiple</strong> project: a start menu and a playable Snake
+            game. It covers the player experience, the code structure, the
+            scene hand-off, and the design choices behind the implementation.
+          </p>
+          <a class="button" href="/projects/multi01/index.html">Play the scenes</a>
+          <p class="document-meta">
+            Project: <code>projects/multi01/</code><br />
+            Submission deadline: <time datetime="2026-12-05T23:59">5 December 2026 at 11:59 pm</time>
+          </p>
+        </header>
 
-      <form class="upload-form" id="upload-form">
-        <input
-          id="document-file"
-          name="document"
-          type="file"
-          accept=".pdf,.doc,.docx,.ppt,.pptx,.txt"
-          required
-        />
-        <button class="button" type="submit" id="upload-button">Upload document</button>
-        <p class="upload-status" id="upload-status" role="status" aria-live="polite"></p>
-      </form>
+        <nav class="contents" aria-label="On this page">
+          <h2>Contents</h2>
+          <ol>
+            <li><a href="#overview">Element overview</a></li>
+            <li><a href="#menu-scene">Scene 1: Start menu</a></li>
+            <li><a href="#game-scene">Scene 2: Snake game</a></li>
+            <li><a href="#transitions">Scene transitions</a></li>
+            <li><a href="#structure">Code structure</a></li>
+            <li><a href="#assets-design">Assets and design decisions</a></li>
+            <li><a href="#creation">How the element is put together</a></li>
+          </ol>
+        </nav>
 
-      <section class="section" aria-labelledby="document-title">
-        <h2 id="document-title">Current document</h2>
-        <div id="document-list">Loading…</div>
-      </section>
+        <section class="documentation-section" id="overview">
+          <h2>Element overview</h2>
+          <p>
+            Element 5 is a small 3D Snake game with two separate Babylon.js
+            <code>Scene</code> objects. The menu introduces the game and starts
+            a round. The game scene contains the board, snake, food, score and
+            game-over interface. The player moves between these scenes using
+            buttons in the game interface. Each scene has its own camera and
+            GUI; the game scene also has a hemispheric light for its 3D board
+            and game objects.
+          </p>
+          <p>
+            The project is written in TypeScript. Babylon.js creates and renders
+            the 3D content, while its GUI package supplies the on-screen text
+            and buttons. A single engine and canvas are shared by both scenes.
+          </p>
+        </section>
+
+        <section class="documentation-section" id="menu-scene">
+          <h2>Scene 1: Start menu</h2>
+          <p>
+            The menu is the entry point. Its dark green background, large
+            <strong>SNAKE</strong> title and short instructions make the
+            objective clear before play begins. The “Play Snake” button is the
+            main call to action. The layout is built from a centered
+            <code>StackPanel</code>, so the title, instructions and button stay
+            together as a group when the screen changes size.
+          </p>
+          <p>
+            <code>createStartGui</code> creates a new scene, camera and
+            fullscreen GUI. It receives a callback from the entry point rather
+            than changing the active scene itself. This keeps menu presentation
+            separate from scene management.
+          </p>
+          <figure class="code-example">
+            <figcaption>Play button — <code>createStartGui.ts</code></figcaption>
+            <pre><code>const startButton = Button.CreateSimpleButton("startGame", "Play Snake");
+startButton.width = "200px";
+startButton.height = "52px";
+startButton.color = "#f5f7f3";
+startButton.background = "#345c2c";
+startButton.onPointerUpObservable.add(onStartGame);
+panel.addControl(startButton);</code></pre>
+          </figure>
+          <p>
+            The pointer-up observer runs the callback supplied by
+            <code>index.ts</code>. This gives the button a clear job—requesting
+            a game start—without coupling the menu code to the game scene’s
+            internal state.
+          </p>
+        </section>
+
+        <section class="documentation-section" id="game-scene">
+          <h2>Scene 2: Snake game</h2>
+          <p>
+            The game scene uses a top-down camera and a square 20-by-20 board.
+            The board grid is drawn with Babylon.js line geometry. The snake is
+            made from box meshes and food is a sphere, so the important game
+            objects are easy to distinguish. Green shades identify the snake
+            and board; the red food provides a contrasting target.
+          </p>
+          <h3>Player controls and rules</h3>
+          <ul>
+            <li>Use the arrow keys or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> to turn.</li>
+            <li>The first direction key begins movement.</li>
+            <li>Collecting food grows the snake and adds one point.</li>
+            <li>Hitting the wall or the snake’s own body ends the round.</li>
+            <li>Use the on-screen Menu button to return to the start screen.</li>
+          </ul>
+          <p>
+            Movement advances on a fixed time step rather than once per
+            rendered frame. The direction input is buffered until the next
+            step, and an immediate 180-degree reversal is rejected. Before
+            advancing, the game checks for wall and self collisions; it then
+            either ends the round or moves the head and updates the score.
+          </p>
+          <figure class="code-example">
+            <figcaption>Movement, collision and food — <code>createSnakeScene.ts</code></figcaption>
+            <pre><code>const hitWall =
+  nextHead.x &lt; 0 ||
+  nextHead.x &gt;= boardSize ||
+  nextHead.z &lt; 0 ||
+  nextHead.z &gt;= boardSize;
+const eating = nextHead.x === food.x &amp;&amp; nextHead.z === food.z;
+const body = eating ? snake : snake.slice(0, -1);
+const hitSelf = body.some(
+  (segment) =&gt; segment.x === nextHead.x &amp;&amp; segment.z === nextHead.z,
+);
+
+if (hitWall || hitSelf) {
+  endGame();
+  return;
+}
+
+snake.unshift(nextHead);
+if (eating) {
+  score += 1;
+  scoreText.text = `Score: ${score}`;
+  placeFood();
+} else {
+  snake.pop();
+}</code></pre>
+          </figure>
+          <p>
+            The body check excludes the tail when the snake is not eating,
+            because that cell is about to become empty during the same move.
+            When food is collected, the tail is kept instead, which makes the
+            snake grow by one segment. Food is selected from unoccupied board
+            cells; if no free cells remain, the game ends.
+          </p>
+
+          <h3>Heads-up display and feedback</h3>
+          <p>
+            A fullscreen Babylon.js GUI keeps the score at the top-left and a
+            Menu button at the top-right. When the round ends, a centered panel
+            displays the final score and offers a return-to-menu button. The
+            score is updated immediately when food is eaten, so the player gets
+            direct feedback for successful play.
+          </p>
+        </section>
+
+        <section class="documentation-section" id="transitions">
+          <h2>Scene transitions and game state</h2>
+          <p>
+            <code>index.ts</code> creates both scenes once and stores the scene
+            currently being rendered in <code>activeScene</code>. The menu’s
+            Play button starts the Snake game and switches rendering to the
+            game scene. The game’s menu callback stops active gameplay and
+            switches rendering back to the menu.
+          </p>
+          <figure class="code-example">
+            <figcaption>Scene setup and switching — <code>index.ts</code></figcaption>
+            <pre><code>let activeScene: Scene;
+let menuScene: Scene;
+let snakeGame: ReturnType&lt;typeof createSnakeScene&gt;;
+
+menuScene = createStartGui(eng, () =&gt; {
+  snakeGame.start();
+  activeScene = snakeGame.scene;
+});
+snakeGame = createSnakeScene(eng, () =&gt; {
+  snakeGame.stop();
+  activeScene = menuScene;
+});
+activeScene = menuScene;
+
+eng.runRenderLoop(() =&gt; {
+  activeScene.render();
+});</code></pre>
+          </figure>
+          <p>
+            Only the active scene is rendered in the loop. The
+            <code>start</code> and <code>stop</code> methods also control the
+            game’s update loop: gameplay input and movement are ignored while
+            the game is inactive. Starting for the first time, or starting
+            after game over, resets the round. Returning to the menu during an
+            unfinished round preserves the current game state so it can resume.
+          </p>
+          <p class="note">
+            The portfolio’s previous/next navigation changes between project
+            pages. It is separate from the in-game menu/game scene transition
+            described here.
+          </p>
+        </section>
+
+        <section class="documentation-section" id="structure">
+          <h2>Code structure</h2>
+          <p>
+            Each file has a focused responsibility. The entry point coordinates
+            the engine and active scene; the two scene factories create their
+            own content; and the game scene keeps its movement, input, scoring
+            and interface logic together.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>File</th><th>Responsibility</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>index.ts</code></td>
+                  <td>Creates the canvas and engine, handles resizing, constructs both scenes, and renders the active scene.</td>
+                </tr>
+                <tr>
+                  <td><code>createStartGui.ts</code></td>
+                  <td>Builds the menu scene, camera and responsive start interface.</td>
+                </tr>
+                <tr>
+                  <td><code>createSnakeScene.ts</code></td>
+                  <td>Builds the board, game objects, HUD, controls, rules, game-over state and start/stop methods.</td>
+                </tr>
+                <tr>
+                  <td><code>index.html</code></td>
+                  <td>Loads the project stylesheet, project navigation and TypeScript entry point.</td>
+                </tr>
+                <tr>
+                  <td><code>main.css</code></td>
+                  <td>Makes the render canvas fill the browser window and disables page scrolling over the game.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Small helper functions inside the game scene—such as
+            <code>placeFood</code>, <code>advanceSnake</code>,
+            <code>resetGame</code> and <code>updateSnakeMeshes</code>—separate
+            individual responsibilities and make the main update flow easier
+            to follow. The <code>SnakeGame</code> interface exposes only the
+            scene and its <code>start</code>/<code>stop</code> controls to the
+            entry point.
+          </p>
+        </section>
+
+        <section class="documentation-section" id="assets-design">
+          <h2>Assets and design decisions</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Asset or element</th><th>Source</th><th>Use</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Board, grid, snake and food geometry</td>
+                  <td>Created in code with Babylon.js</td>
+                  <td>Forms the playable game world; no external model files are loaded.</td>
+                </tr>
+                <tr>
+                  <td>Materials and colour palette</td>
+                  <td>Defined in the project’s TypeScript</td>
+                  <td>Separates the board, snake, snake head and food visually.</td>
+                </tr>
+                <tr>
+                  <td>Menu, score and game-over interface</td>
+                  <td>Created in code with Babylon.js GUI</td>
+                  <td>Provides instructions, score feedback and scene controls.</td>
+                </tr>
+                <tr>
+                  <td>3D engine and GUI library</td>
+                  <td>Babylon.js dependencies listed in <code>package.json</code></td>
+                  <td>Renders the game and supplies the GUI components.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            The two scenes do not load third-party artwork, sound effects or
+            other external game assets. The game objects and interface are
+            generated by the code, so there are no separate asset URLs or
+            artwork licences to attribute for this element.
+          </p>
+          <p>
+            The game uses a simple top-down view and a regular grid because
+            Snake is about reading direction and planning a route. The
+            restrained dark green palette keeps the board calm, while the
+            brighter snake and contrasting food remain easy to see. Keeping the
+            menu and game as separate scenes gives the player a clear start
+            point and a reliable way back after a round.
+          </p>
+        </section>
+
+        <section class="documentation-section" id="creation">
+          <h2>How the element is put together</h2>
+          <ol>
+            <li>
+              <strong>Set up the renderer:</strong> <code>index.ts</code>
+              creates a canvas and Babylon.js engine, then resizes the engine
+              with the browser window.
+            </li>
+            <li>
+              <strong>Build the menu:</strong> <code>createStartGui.ts</code>
+              creates its own scene and adds the title, instructions and start
+              button.
+            </li>
+            <li>
+              <strong>Build the game world:</strong>
+              <code>createSnakeScene.ts</code> creates the camera, light,
+              board, grid, snake, food and GUI.
+            </li>
+            <li>
+              <strong>Implement the game rules:</strong> keyboard input sets a
+              direction; timed updates move the snake, check collisions,
+              reposition food and update the score.
+            </li>
+            <li>
+              <strong>Connect the scenes:</strong> callbacks in
+              <code>index.ts</code> start or stop the game and change which
+              scene the render loop displays.
+            </li>
+          </ol>
+          <p>
+            This order reflects the responsibilities in the current code: the
+            scene factories create content, while the entry point connects
+            those scenes into one player experience.
+          </p>
+        </section>
+
+        <footer class="documentation-footer">
+          <p>
+            <strong>Try it:</strong>
+            <a href="/projects/multi01/index.html">Open the Element 5 game</a>
+            and use the Play Snake button to move from the menu into gameplay.
+          </p>
+        </footer>
+      </article>
     </main>
-
   </body>
 </html>
