@@ -6,7 +6,8 @@
     "projects/*"
   ],
   "scripts": {
-    "serve": "bun --hot ./server.ts"
+    "serve": "bun --hot ./server.ts",
+    "build:pages": "bun ./scripts/build-pages.ts"
   },
   "dependencies": {
     "@babylonjs/core": "^9.38.1",
