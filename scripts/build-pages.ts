@@ -34,14 +34,14 @@ const scenes = [
       "HavokPhysics.wasm",
       "assets/textures/wood.jpg",
       ...["CommonTree_1", "CommonTree_2", "CommonTree_3"].flatMap((tree) => [
-        `assets/nature/gltf/${tree}.gltf`,
-        `assets/nature/gltf/${tree}.bin`,
+        `assets/nature/glTF/${tree}.gltf`,
+        `assets/nature/glTF/${tree}.bin`,
       ]),
       ...[
         "Bark_NormalTree_Normal.png",
         "Bark_NormalTree.png",
         "Leaves_NormalTree_C.png",
-      ].map((file) => `assets/nature/gltf/${file}`),
+      ].map((file) => `assets/nature/glTF/${file}`),
     ],
   },
   {
